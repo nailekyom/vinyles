@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ statuses[status] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ statuses[status] }}</h1>
+    <p class="sub">
+      {% if status == 'wishlist' %}Les disques que j'aimerais avoir : des idées de cadeaux toutes trouvées.{% else %}Les disques qui tournent à la maison.{% endif %}
+      <span class="count">{{ vinyls|length }} vinyle{{ 's' if vinyls|length > 1 }}</span>
+    </p>
+  </div>
+  {% if vinyls %}
+  <div class="tools">
+    <input type="search" data-search placeholder="Rechercher un artiste, un album…" aria-label="Rechercher">
+    <select data-sort aria-label="Trier">
+      <option value="artist">Par artiste</option>
+      <option value="recent">Ajouts récents</option>
+      <option value="year">Par année</option>
+    </select>
+  </div>
+  {% endif %}
+</div>
+
+{% if vinyls %}
+<ul class="grid" data-grid>
+  {% for v in vinyls %}
+  <li class="card" data-id="{{ v.id }}" data-year="{{ v.year or '' }}"
+      data-text="{{ v.artist }} {{ v.title }} {{ v.label or '' }} {{ v.genre or '' }} {{ v.year or '' }}">
+    <div class="sleeve">
+      {% if v.cover %}
+        <img src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy">
+      {% else %}
+        <div class="no-cover" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="info">
+      <h2>{{ v.title }}</h2>
+      <p class="artist">{{ v.artist }}</p>
+      {% if v.year or v.label %}<p class="meta">{{ [v.year, v.label] | select | join(' · ') }}</p>{% endif %}
+      {% if v.genre %}<p class="genre">{{ v.genre }}</p>{% endif %}
+      {% if v.notes %}<p class="notes">{{ v.notes }}</p>{% endif %}
+    </div>
+    {% if is_admin %}
+    <div class="card-actions">
+      {% if v.status == 'wishlist' %}
+      <form method="post" action="{{ url_for('acquire', vid=v.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small">Je l'ai !</button>
+      </form>
+      {% endif %}
+      <a class="btn small ghost" href="{{ url_for('edit', vid=v.id) }}">Modifier</a>
+      <form method="post" action="{{ url_for('delete', vid=v.id) }}" data-confirm="Supprimer « {{ v.title }} » ?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small danger">Supprimer</button>
+      </form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+<p class="empty" data-noresult hidden>Aucun vinyle ne correspond à cette recherche.</p>
+{% else %}
+<p class="empty">
+  {% if status == 'wishlist' %}La liste d'envies est vide pour l'instant.{% else %}Aucun vinyle dans la collection pour l'instant.{% endif %}
+</p>
+{% endif %}
+{% endblock %}

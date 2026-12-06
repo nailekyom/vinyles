@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vinyles{% endblock %} · Chez Moy</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('collection') }}"><span class="disc" aria-hidden="true"></span>Les vinyles de Chez Moy</a>
+    <nav aria-label="Sections">
+      <a href="{{ url_for('collection') }}"{% if active == 'collection' %} class="active" aria-current="page"{% endif %}>Collection</a>
+      <a href="{{ url_for('wishlist') }}"{% if active == 'wishlist' %} class="active" aria-current="page"{% endif %}>Envies</a>
+    </nav>
+    <div class="admin-zone">
+      {% if is_admin %}
+        <a class="btn" href="{{ url_for('add', status=active if active in statuses else 'wishlist') }}">+ Ajouter</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn ghost">Déconnexion</button>
+        </form>
+      {% elif request.endpoint != 'login' %}
+        <a class="btn ghost" href="{{ url_for('login') }}">Connexion</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}<li class="flash {{ category }}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>chezmoy.com</footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

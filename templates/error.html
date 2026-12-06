@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Oups{% endblock %}
+{% block content %}
+<div class="empty">
+  <p>{{ message }}</p>
+  <p><a class="btn ghost" href="{{ url_for('collection') }}">Retour à la collection</a></p>
+</div>
+{% endblock %}

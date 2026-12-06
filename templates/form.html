@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier" if mode == "edit" else "Ajouter" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ "Modifier un vinyle" if mode == "edit" else "Ajouter un vinyle" }}</h1>
+</div>
+
+<div class="editor">
+  <section class="panel discogs" data-discogs data-endpoint="{{ url_for('discogs_search') }}">
+    <h2>Chercher sur Discogs</h2>
+    <div class="row">
+      <input type="search" data-discogs-q placeholder="Artiste, album…" aria-label="Recherche Discogs">
+      <button type="button" class="btn" data-discogs-go>Chercher</button>
+    </div>
+    <p class="hint" data-discogs-msg>Choisis un résultat pour remplir le formulaire et récupérer la pochette.</p>
+    <ul class="results" data-discogs-results></ul>
+  </section>
+
+  <form id="vinyl-form" class="panel vinyl-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="cover_url" value="{{ vinyl.cover_url or '' }}">
+
+    <div class="cover-field">
+      <div class="cover-box">
+        <img data-cover-preview alt=""{% if vinyl.cover_url %} src="{{ vinyl.cover_url }}"{% elif vinyl.cover %} src="{{ url_for('cover', name=vinyl.cover) }}"{% else %} hidden{% endif %}>
+      </div>
+      <div class="cover-inputs">
+        <label>Pochette (JPEG, PNG ou WebP, 8 Mo max)
+          <input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        {% if vinyl.cover %}
+        <label class="check"><input type="checkbox" name="remove_cover" value="1"> Retirer la pochette</label>
+        {% endif %}
+      </div>
+    </div>
+
+    <label>Artiste *
+      <input name="artist" required maxlength="200" value="{{ vinyl.artist or '' }}">
+    </label>
+    <label>Album *
+      <input name="title" required maxlength="200" value="{{ vinyl.title or '' }}">
+    </label>
+    <div class="two">
+      <label>Année
+        <input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="{{ vinyl.year or '' }}">
+      </label>
+      <label>Label
+        <input name="label" maxlength="200" value="{{ vinyl.label or '' }}">
+      </label>
+    </div>
+    <label>Genre
+      <input name="genre" maxlength="200" value="{{ vinyl.genre or '' }}">
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3" maxlength="2000" placeholder="Édition, couleur du vinyle, où le trouver…">{{ vinyl.notes or '' }}</textarea>
+    </label>
+
+    <fieldset>
+      <legend>Où le ranger ?</legend>
+      {% for key, label in statuses.items() %}
+      <label class="check"><input type="radio" name="status" value="{{ key }}"{% if vinyl.status == key %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="actions">
+      <a class="btn ghost" href="{{ url_for(vinyl.status if vinyl.status in statuses else 'collection') }}">Annuler</a>
+      <button class="btn">Enregistrer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

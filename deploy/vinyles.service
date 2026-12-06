@@ -1,0 +1,16 @@
+[Unit]
+Description=Site vinyles chezmoy.com (Flask + gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vinyles
+Group=vinyles
+WorkingDirectory=/opt/vinyles
+ExecStart=/opt/vinyles/venv/bin/gunicorn --workers 2 --bind 0.0.0.0:8000 --access-logfile - app:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

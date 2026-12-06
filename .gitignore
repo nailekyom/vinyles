@@ -1,0 +1,14 @@
+# Secrets et données (jamais sur GitHub)
+.env
+data/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Divers
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
