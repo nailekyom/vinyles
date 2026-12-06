@@ -24,7 +24,7 @@ Stack : Python 3 + Flask + SQLite, servi par gunicorn dans un conteneur LXC Debi
 
    ```bash
    apt update && apt install -y git
-   git clone https://github.com/<ton-compte>/vinyles.git /opt/vinyles
+   git clone https://github.com/nailekyom/vinyles.git /opt/vinyles
    bash /opt/vinyles/deploy/install.sh
    ```
 
