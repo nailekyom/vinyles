@@ -1,4 +1,4 @@
-# Vinyles · chezmoy.com
+# Vinyles
 
 Petit site pour partager ma collection de vinyles et ma liste d'envies avec la famille.
 
@@ -37,10 +37,6 @@ Stack : Python 3 + Flask + SQLite, servi par gunicorn dans un conteneur LXC Debi
    La même commande sert à changer le mot de passe plus tard.
 
 4. *(Optionnel)* Recherche Discogs : générer un jeton sur <https://www.discogs.com/settings/developers>, le mettre dans `/opt/vinyles/.env` (`DISCOGS_TOKEN=...`) puis `systemctl restart vinyles`.
-
-5. Brancher le tunnel : Cloudflare Zero Trust > Networks > Tunnels > `chezmoy` > **Public Hostname** > Add :
-   - Subdomain `vinyles`, domain `chezmoy.com`
-   - Service : `HTTP` > `<IP du conteneur>:8000`
 
 ## Mise à jour
 
