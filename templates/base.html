@@ -22,7 +22,7 @@
           <button class="btn ghost">Déconnexion</button>
         </form>
       {% elif request.endpoint != 'login' %}
-        <a class="btn ghost" href="{{ url_for('login') }}">Connexion</a>
+        <a class="btn ghost" href="{{ url_for('login') }}">Connexion propriétaire</a>
       {% endif %}
     </div>
   </header>

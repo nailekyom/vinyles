@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Connexion{% endblock %}
+{% block title %}Connexion propriétaire{% endblock %}
 {% block content %}
 <form class="panel vinyl-form login" method="post">
-  <h1>Connexion</h1>
-  <p class="sub">Réservée à l'administrateur du site.</p>
+  <h1>Connexion propriétaire</h1>
+  <p class="sub">Réservée au propriétaire de la collection, pour la mettre à jour.</p>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Nom d'utilisateur
     <input name="username" autocomplete="username" required autofocus>
