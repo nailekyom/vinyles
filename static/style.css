@@ -187,17 +187,60 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   box-shadow: var(--shadow);
 }
 
-.sleeve { aspect-ratio: 1; background: #1b1714; }
-.sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* ---- Disque vinyle : la pochette devient un « picture disc » ---- */
+.sleeve { padding: 14px 14px 0; }
 
-.no-cover {
+.record {
+  position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #1f1a16 0 2px, #141110 2px 4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .6);
+}
+
+.record img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Sillons et reflet par-dessus l'image */
+.record::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
   background:
-    radial-gradient(circle, var(--accent) 0 13%, #0d0b09 14% 15%, transparent 16%),
-    repeating-radial-gradient(circle, #1f1a16 0 3px, #171310 3px 5px);
-  -webkit-mask: radial-gradient(circle, #000 0 69%, transparent 70%);
-  mask: radial-gradient(circle, #000 0 69%, transparent 70%);
+    linear-gradient(135deg, rgba(255, 255, 255, .22), transparent 35%, transparent 65%, rgba(255, 255, 255, .1)),
+    repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, .16) 3px 4px),
+    radial-gradient(circle, transparent 0 62%, rgba(0, 0, 0, .35) 98%, #000 100%);
+}
+
+/* Centre du disque et trou */
+.record::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--surface) 0 20%, #0d0b09 21% 30%, rgba(20, 17, 15, .85) 31% 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .15);
+}
+
+/* Sans pochette : disque noir avec une étiquette colorée */
+.record.empty::after {
+  width: 36%;
+  background: radial-gradient(circle, var(--surface) 0 7%, #0d0b09 8% 10%, var(--accent) 11% 100%);
+}
+
+/* Le disque tourne quand on passe la souris dessus */
+@keyframes spin { to { transform: rotate(360deg); } }
+.card:hover .record { animation: spin 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .record { animation: none; }
 }
 
 .info { flex: 1; padding: 12px 14px 14px; }
@@ -263,8 +306,8 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
   width: 120px;
   height: 120px;
   overflow: hidden;
-  border-radius: 10px;
-  background: repeating-radial-gradient(circle, #1f1a16 0 3px, #171310 3px 5px);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #1f1a16 0 2px, #141110 2px 4px);
 }
 
 .cover-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -310,6 +353,7 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
 /* ---- Mobile ---- */
 @media (max-width: 600px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sleeve { padding: 10px 10px 0; }
   .info { padding: 10px; }
   .card-actions { padding: 0 10px 10px; }
   .tools, .tools input { width: 100%; }

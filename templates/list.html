@@ -28,9 +28,9 @@
       data-text="{{ v.artist }} {{ v.title }} {{ v.label or '' }} {{ v.genre or '' }} {{ v.year or '' }}">
     <div class="sleeve">
       {% if v.cover %}
-        <img src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy">
+        <div class="record"><img src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy"></div>
       {% else %}
-        <div class="no-cover" aria-hidden="true"></div>
+        <div class="record empty" aria-hidden="true"></div>
       {% endif %}
     </div>
     <div class="info">
