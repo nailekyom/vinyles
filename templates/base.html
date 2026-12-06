@@ -6,6 +6,7 @@
   <title>{% block title %}Vinyles{% endblock %} · Ma collection de vinyles</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if is_admin %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
 </head>
 <body>
   <header class="site-header">

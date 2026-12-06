@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS vinyls (
     notes TEXT,
     cover TEXT,
     status TEXT NOT NULL CHECK (status IN ('collection', 'wishlist')),
+    position INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -123,7 +124,32 @@ def init_db():
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
     db = get_db()
     db.executescript(SCHEMA)
+    # Bases créées avant l'ajout de la priorité des envies.
+    columns = {row[1] for row in db.execute("PRAGMA table_info(vinyls)")}
+    if "position" not in columns:
+        try:
+            db.execute("ALTER TABLE vinyls ADD COLUMN position INTEGER")
+        except sqlite3.OperationalError as exc:  # l'autre worker gunicorn l'a fait en même temps
+            if "duplicate column" not in str(exc):
+                raise
+    # Les envies sans rang (anciennes bases) sont classées à la suite, par ordre d'ajout.
+    unranked = db.execute(
+        "SELECT id FROM vinyls WHERE status = 'wishlist' AND position IS NULL ORDER BY id"
+    ).fetchall()
+    if unranked:
+        start = next_wish_position(db)
+        db.executemany(
+            "UPDATE vinyls SET position = ? WHERE id = ?",
+            [(start + i, row[0]) for i, row in enumerate(unranked)],
+        )
     db.commit()
+
+
+def next_wish_position(db):
+    """Un nouveau disque arrive en bas de la liste d'envies."""
+    return db.execute(
+        "SELECT COALESCE(MAX(position), 0) + 1 FROM vinyls WHERE status = 'wishlist'"
+    ).fetchone()[0]
 
 
 with app.app_context():
@@ -309,10 +335,12 @@ def cover(name):
 # --------------------------------------------------------------------------
 
 def list_page(status):
+    if status == "wishlist":
+        order = "position IS NULL, position, id"
+    else:
+        order = "artist COLLATE NOCASE, year, title COLLATE NOCASE"
     vinyls = get_db().execute(
-        "SELECT * FROM vinyls WHERE status = ? "
-        "ORDER BY artist COLLATE NOCASE, year, title COLLATE NOCASE",
-        (status,),
+        f"SELECT * FROM vinyls WHERE status = ? ORDER BY {order}", (status,)
     ).fetchall()
     return render_template("list.html", vinyls=vinyls, status=status, active=status)
 
@@ -382,11 +410,12 @@ def add():
         if errors:
             return form_error(dict(data), errors, "add")
         db = get_db()
+        position = next_wish_position(db) if data["status"] == "wishlist" else None
         db.execute(
-            "INSERT INTO vinyls (artist, title, year, label, genre, notes, cover, status) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO vinyls (artist, title, year, label, genre, notes, cover, status, position) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (data["artist"], data["title"], data["year"], data["label"], data["genre"],
-             data["notes"], cover_name, data["status"]),
+             data["notes"], cover_name, data["status"], position),
         )
         db.commit()
         flash(f"« {data['title']} » ajouté.", "ok")
@@ -412,11 +441,17 @@ def edit(vid):
         if errors:
             return form_error({**dict(row), **data}, errors, "edit")
         db = get_db()
+        if data["status"] != "wishlist":
+            position = None
+        elif row["status"] == "wishlist":
+            position = row["position"]
+        else:
+            position = next_wish_position(db)
         db.execute(
             "UPDATE vinyls SET artist = ?, title = ?, year = ?, label = ?, genre = ?, notes = ?, "
-            "cover = ?, status = ?, updated_at = datetime('now') WHERE id = ?",
+            "cover = ?, status = ?, position = ?, updated_at = datetime('now') WHERE id = ?",
             (data["artist"], data["title"], data["year"], data["label"], data["genre"],
-             data["notes"], cover_name, data["status"], vid),
+             data["notes"], cover_name, data["status"], position, vid),
         )
         db.commit()
         if cover_name != row["cover"]:
@@ -432,7 +467,8 @@ def acquire(vid):
     row = get_vinyl_or_404(vid)
     db = get_db()
     db.execute(
-        "UPDATE vinyls SET status = 'collection', updated_at = datetime('now') WHERE id = ?",
+        "UPDATE vinyls SET status = 'collection', position = NULL, "
+        "updated_at = datetime('now') WHERE id = ?",
         (vid,),
     )
     db.commit()
@@ -450,6 +486,25 @@ def delete(vid):
     delete_cover(row["cover"])
     flash(f"« {row['title']} » supprimé.", "ok")
     return redirect(url_for(row["status"]))
+
+
+@app.post("/admin/envies/ordre")
+@admin_required
+def reorder_wishlist():
+    """Enregistre l'ordre de priorité de la liste d'envies (le premier est le plus voulu)."""
+    ids = (request.get_json(silent=True) or {}).get("ids")
+    if not isinstance(ids, list) or not all(type(i) is int for i in ids):
+        return jsonify(error="Requête invalide."), 400
+    db = get_db()
+    current = {row[0] for row in db.execute("SELECT id FROM vinyls WHERE status = 'wishlist'")}
+    if len(ids) != len(current) or set(ids) != current:
+        return jsonify(error="La liste a changé entre-temps, recharge la page."), 409
+    db.executemany(
+        "UPDATE vinyls SET position = ? WHERE id = ?",
+        [(rank, vid) for rank, vid in enumerate(ids, start=1)],
+    )
+    db.commit()
+    return jsonify(ok=True)
 
 
 @app.route("/admin/discogs")

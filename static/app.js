@@ -13,35 +13,140 @@
     var search = document.querySelector("[data-search]");
     var sort = document.querySelector("[data-sort]");
     var noResult = document.querySelector("[data-noresult]");
-    var cards = Array.prototype.slice.call(grid.children);
+    // Ordre du serveur : par artiste (collection) ou par priorité (envies).
+    var baseOrder = Array.prototype.slice.call(grid.children);
     var normalize = function (text) {
       return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     };
-    cards.forEach(function (card) { card._text = normalize(card.dataset.text || ""); });
+    baseOrder.forEach(function (card) { card._text = normalize(card.dataset.text || ""); });
+
+    var reorderUrl = grid.dataset.reorder;
+    var canDrag = function () {
+      return Boolean(reorderUrl) && sort.value === "default" && !search.value.trim();
+    };
+    var updateDragState = function () { grid.classList.toggle("can-drag", canDrag()); };
 
     var filter = function () {
       var query = normalize(search.value.trim());
       var shown = 0;
-      cards.forEach(function (card) {
+      baseOrder.forEach(function (card) {
         var match = !query || card._text.indexOf(query) !== -1;
         card.hidden = !match;
         if (match) shown++;
       });
       noResult.hidden = shown !== 0;
+      updateDragState();
     };
 
     var reorder = function () {
-      var sorted = cards.slice(); // ordre du serveur = par artiste
+      var sorted = baseOrder.slice();
       if (sort.value === "recent") {
         sorted.sort(function (a, b) { return b.dataset.id - a.dataset.id; });
       } else if (sort.value === "year") {
         sorted.sort(function (a, b) { return (a.dataset.year || 9999) - (b.dataset.year || 9999); });
+      } else if (sort.value === "artist") {
+        sorted.sort(function (a, b) {
+          return a.dataset.artist.localeCompare(b.dataset.artist, "fr", { sensitivity: "base" });
+        });
       }
       sorted.forEach(function (card) { grid.appendChild(card); });
+      updateDragState();
     };
 
     search.addEventListener("input", filter);
     sort.addEventListener("change", reorder);
+    updateDragState();
+
+    // ---- Classement de la liste d'envies par glisser-déposer (propriétaire) ----
+    if (reorderUrl) {
+      var statusLine = document.querySelector("[data-order-status]");
+      var token = document.querySelector('meta[name="csrf-token"]').content;
+      var setStatus = function (text) { if (statusLine) statusLine.textContent = text; };
+
+      var renumber = function () {
+        baseOrder.forEach(function (card, index) {
+          var rank = card.querySelector("[data-rank]");
+          if (rank) rank.textContent = index + 1;
+        });
+      };
+
+      var save = function () {
+        baseOrder = Array.prototype.slice.call(grid.children);
+        renumber();
+        setStatus("Enregistrement…");
+        fetch(reorderUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+          body: JSON.stringify({ ids: baseOrder.map(function (card) { return Number(card.dataset.id); }) })
+        })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+              if (!response.ok) throw new Error(data.error || "erreur " + response.status);
+            });
+          })
+          .then(function () { setStatus("Ordre enregistré ✓"); })
+          .catch(function (error) { setStatus("Ordre non enregistré : " + error.message); });
+      };
+
+      var dragging = null;
+      var moved = false;
+
+      grid.addEventListener("pointerdown", function (event) {
+        var handle = event.target.closest(".drag-handle");
+        if (!handle || !canDrag()) return;
+        event.preventDefault();
+        dragging = handle.closest(".card");
+        moved = false;
+        dragging.classList.add("dragging");
+        handle.setPointerCapture(event.pointerId);
+      });
+
+      grid.addEventListener("pointermove", function (event) {
+        if (!dragging) return;
+        // Défilement automatique près des bords (utile sur téléphone).
+        if (event.clientY < 60) window.scrollBy(0, -14);
+        else if (event.clientY > window.innerHeight - 60) window.scrollBy(0, 14);
+        var under = document.elementFromPoint(event.clientX, event.clientY);
+        var target = under && under.closest(".card");
+        if (!target || target === dragging || target.parentNode !== grid) return;
+        var box = target.getBoundingClientRect();
+        var before = event.clientY < box.top ? true
+          : event.clientY > box.bottom ? false
+          : event.clientX < box.left + box.width / 2;
+        var reference = before ? target : target.nextSibling;
+        if (reference !== dragging && reference !== dragging.nextSibling) {
+          grid.insertBefore(dragging, reference);
+          moved = true;
+        }
+      });
+
+      var endDrag = function () {
+        if (!dragging) return;
+        dragging.classList.remove("dragging");
+        dragging = null;
+        if (moved) save();
+      };
+      grid.addEventListener("pointerup", endDrag);
+      grid.addEventListener("pointercancel", endDrag);
+
+      // Au clavier : flèches sur la poignée.
+      grid.addEventListener("keydown", function (event) {
+        var handle = event.target.closest(".drag-handle");
+        if (!handle || !canDrag()) return;
+        var card = handle.closest(".card");
+        if ((event.key === "ArrowLeft" || event.key === "ArrowUp") && card.previousElementSibling) {
+          grid.insertBefore(card, card.previousElementSibling);
+        } else if ((event.key === "ArrowRight" || event.key === "ArrowDown") && card.nextElementSibling) {
+          grid.insertBefore(card.nextElementSibling, card);
+        } else {
+          return;
+        }
+        event.preventDefault();
+        handle.focus();
+        save();
+      });
+    }
   }
 
   // ---- Formulaire d'ajout / modification ----

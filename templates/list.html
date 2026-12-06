@@ -5,15 +5,23 @@
   <div>
     <h1>{{ statuses[status] }}</h1>
     <p class="sub">
-      {% if status == 'wishlist' %}Les disques que j'aimerais avoir : des idées de cadeaux toutes trouvées.{% else %}Les disques qui tournent à la maison.{% endif %}
+      {% if status == 'wishlist' %}Les disques que j'aimerais avoir, du plus attendu au moins urgent : des idées de cadeaux toutes trouvées.{% else %}Les disques qui tournent à la maison.{% endif %}
       <span class="count">{{ vinyls|length }} vinyle{{ 's' if vinyls|length > 1 }}</span>
     </p>
+    {% if is_admin and status == 'wishlist' and vinyls|length > 1 %}
+    <p class="hint" data-order-status>Glisse un disque par sa poignée ⠿ pour changer sa priorité.</p>
+    {% endif %}
   </div>
   {% if vinyls %}
   <div class="tools">
     <input type="search" data-search placeholder="Rechercher un artiste, un album…" aria-label="Rechercher">
     <select data-sort aria-label="Trier">
+      {% if status == 'wishlist' %}
+      <option value="default">Par priorité</option>
       <option value="artist">Par artiste</option>
+      {% else %}
+      <option value="default">Par artiste</option>
+      {% endif %}
       <option value="recent">Ajouts récents</option>
       <option value="year">Par année</option>
     </select>
@@ -22,11 +30,17 @@
 </div>
 
 {% if vinyls %}
-<ul class="grid" data-grid>
+<ul class="grid" data-grid{% if is_admin and status == 'wishlist' %} data-reorder="{{ url_for('reorder_wishlist') }}"{% endif %}>
   {% for v in vinyls %}
-  <li class="card" data-id="{{ v.id }}" data-year="{{ v.year or '' }}"
+  <li class="card" data-id="{{ v.id }}" data-year="{{ v.year or '' }}" data-artist="{{ v.artist }}"
       data-text="{{ v.artist }} {{ v.title }} {{ v.label or '' }} {{ v.genre or '' }} {{ v.year or '' }}">
     <div class="sleeve">
+      {% if status == 'wishlist' %}
+      <span class="rank" data-rank title="Priorité">{{ loop.index }}</span>
+      {% if is_admin %}
+      <button type="button" class="drag-handle" aria-label="Déplacer « {{ v.title }} » (flèches du clavier ou glisser)" title="Glisser pour changer la priorité">⠿</button>
+      {% endif %}
+      {% endif %}
       {% if v.cover %}
         <img src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy">
       {% else %}
