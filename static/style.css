@@ -187,60 +187,57 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   box-shadow: var(--shadow);
 }
 
-/* ---- Disque vinyle : la pochette devient un « picture disc » ---- */
+/* ---- Pochette carrée avec le disque qui dépasse sur le côté ---- */
 .sleeve { padding: 14px 14px 0; }
+.package { position: relative; aspect-ratio: 5 / 4; }
 
-.record {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #1f1a16 0 2px, #141110 2px 4px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .6);
+.jacket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: 80%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 2px 4px 14px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(0, 0, 0, .08);
 }
 
-.record img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Sans pochette : carton uni avec le titre */
+.jacket.empty {
+  display: grid;
+  place-items: center;
+  padding: 10%;
+  background: linear-gradient(145deg, #4a3b2f, #1d1814);
+  color: #f3ece2;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+}
 
-/* Sillons et reflet par-dessus l'image */
-.record::before {
-  content: "";
+/* Le disque noir, rangé derrière la pochette */
+.lp {
   position: absolute;
-  inset: 0;
-  z-index: 1;
+  top: 2.5%;
+  left: 14%;
+  height: 95%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .22), transparent 35%, transparent 65%, rgba(255, 255, 255, .1)),
-    repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, .16) 3px 4px),
-    radial-gradient(circle, transparent 0 62%, rgba(0, 0, 0, .35) 98%, #000 100%);
+    linear-gradient(135deg, rgba(255, 255, 255, .16), transparent 30%, transparent 70%, rgba(255, 255, 255, .08)),
+    radial-gradient(circle, var(--surface) 0 2.5%, #0d0b09 3% 4%, var(--accent) 4.5% 17%, #0d0b09 17.5% 19%, transparent 19.5%),
+    repeating-radial-gradient(circle, #201b17 0 2px, #121010 2px 4px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+  transition: transform .45s ease;
 }
 
-/* Centre du disque et trou */
-.record::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  width: 16%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, var(--surface) 0 20%, #0d0b09 21% 30%, rgba(20, 17, 15, .85) 31% 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .15);
-}
-
-/* Sans pochette : disque noir avec une étiquette colorée */
-.record.empty::after {
-  width: 36%;
-  background: radial-gradient(circle, var(--surface) 0 7%, #0d0b09 8% 10%, var(--accent) 11% 100%);
-}
-
-/* Le disque tourne quand on passe la souris dessus */
-@keyframes spin { to { transform: rotate(360deg); } }
-.card:hover .record { animation: spin 4s linear infinite; }
+/* Au survol, le disque sort un peu plus de sa pochette */
+.card:hover .lp { transform: translateX(10%) rotate(50deg); }
 @media (prefers-reduced-motion: reduce) {
-  .card:hover .record { animation: none; }
+  .lp { transition: none; }
 }
 
 .info { flex: 1; padding: 12px 14px 14px; }
@@ -306,8 +303,8 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
   width: 120px;
   height: 120px;
   overflow: hidden;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #1f1a16 0 2px, #141110 2px 4px);
+  border-radius: 4px;
+  background: linear-gradient(145deg, #4a3b2f, #1d1814);
 }
 
 .cover-box img { display: block; width: 100%; height: 100%; object-fit: cover; }

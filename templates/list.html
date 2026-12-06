@@ -27,11 +27,14 @@
   <li class="card" data-id="{{ v.id }}" data-year="{{ v.year or '' }}"
       data-text="{{ v.artist }} {{ v.title }} {{ v.label or '' }} {{ v.genre or '' }} {{ v.year or '' }}">
     <div class="sleeve">
-      {% if v.cover %}
-        <div class="record"><img src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy"></div>
-      {% else %}
-        <div class="record empty" aria-hidden="true"></div>
-      {% endif %}
+      <div class="package">
+        <span class="lp" aria-hidden="true"></span>
+        {% if v.cover %}
+          <img class="jacket" src="{{ url_for('cover', name=v.cover) }}" alt="Pochette de {{ v.title }}" loading="lazy">
+        {% else %}
+          <div class="jacket empty" aria-hidden="true"><span>{{ v.title }}</span></div>
+        {% endif %}
+      </div>
     </div>
     <div class="info">
       <h2>{{ v.title }}</h2>
