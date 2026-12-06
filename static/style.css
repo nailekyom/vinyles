@@ -173,7 +173,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 20px;
 }
 
@@ -187,57 +187,17 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   box-shadow: var(--shadow);
 }
 
-/* ---- Pochette carrée avec le disque qui dépasse sur le côté ---- */
-.sleeve { padding: 14px 14px 0; }
-.package { position: relative; aspect-ratio: 8 / 7; }
+.sleeve { aspect-ratio: 1; background: #1b1714; }
+.sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.jacket {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  display: block;
-  width: 87.5%;
+.no-cover {
+  width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 3px;
-  box-shadow: 2px 4px 14px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(0, 0, 0, .08);
-}
-
-/* Sans pochette : carton uni avec le titre */
-.jacket.empty {
-  display: grid;
-  place-items: center;
-  padding: 10%;
-  background: linear-gradient(145deg, #4a3b2f, #1d1814);
-  color: #f3ece2;
-  font-size: .9rem;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-  overflow: hidden;
-}
-
-/* Le disque noir, rangé derrière la pochette */
-.lp {
-  position: absolute;
-  top: 2.5%;
-  left: 13%;
-  height: 95%;
-  aspect-ratio: 1;
-  border-radius: 50%;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .16), transparent 30%, transparent 70%, rgba(255, 255, 255, .08)),
-    radial-gradient(circle, var(--surface) 0 2.5%, #0d0b09 3% 4%, var(--accent) 4.5% 17%, #0d0b09 17.5% 19%, transparent 19.5%),
-    repeating-radial-gradient(circle, #201b17 0 2px, #121010 2px 4px);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
-  transition: transform .45s ease;
-}
-
-/* Au survol, le disque sort un peu plus de sa pochette */
-.card:hover .lp { transform: translateX(6%) rotate(50deg); }
-@media (prefers-reduced-motion: reduce) {
-  .lp { transition: none; }
+    radial-gradient(circle, var(--accent) 0 13%, #0d0b09 14% 15%, transparent 16%),
+    repeating-radial-gradient(circle, #1f1a16 0 3px, #171310 3px 5px);
+  -webkit-mask: radial-gradient(circle, #000 0 69%, transparent 70%);
+  mask: radial-gradient(circle, #000 0 69%, transparent 70%);
 }
 
 .info { flex: 1; padding: 12px 14px 14px; }
@@ -303,8 +263,8 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
   width: 120px;
   height: 120px;
   overflow: hidden;
-  border-radius: 4px;
-  background: linear-gradient(145deg, #4a3b2f, #1d1814);
+  border-radius: 10px;
+  background: repeating-radial-gradient(circle, #1f1a16 0 3px, #171310 3px 5px);
 }
 
 .cover-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -350,7 +310,6 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
 /* ---- Mobile ---- */
 @media (max-width: 600px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .sleeve { padding: 10px 10px 0; }
   .info { padding: 10px; }
   .card-actions { padding: 0 10px 10px; }
   .tools, .tools input { width: 100%; }
