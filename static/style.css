@@ -173,7 +173,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
 }
 
@@ -189,7 +189,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
 
 /* ---- Pochette carrée avec le disque qui dépasse sur le côté ---- */
 .sleeve { padding: 14px 14px 0; }
-.package { position: relative; aspect-ratio: 5 / 4; }
+.package { position: relative; aspect-ratio: 8 / 7; }
 
 .jacket {
   position: absolute;
@@ -197,7 +197,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
   left: 0;
   z-index: 1;
   display: block;
-  width: 80%;
+  width: 87.5%;
   height: 100%;
   object-fit: cover;
   border-radius: 3px;
@@ -222,7 +222,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
 .lp {
   position: absolute;
   top: 2.5%;
-  left: 14%;
+  left: 13%;
   height: 95%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -235,7 +235,7 @@ footer { padding: 24px; text-align: center; color: var(--muted); font-size: .85r
 }
 
 /* Au survol, le disque sort un peu plus de sa pochette */
-.card:hover .lp { transform: translateX(10%) rotate(50deg); }
+.card:hover .lp { transform: translateX(6%) rotate(50deg); }
 @media (prefers-reduced-motion: reduce) {
   .lp { transition: none; }
 }
