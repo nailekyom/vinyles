@@ -90,7 +90,7 @@
   var render = function (results) {
     list.textContent = "";
     if (!results.length) {
-      message.textContent = "Aucun résultat.";
+      message.textContent = "Aucun résultat. Essaie avec le titre de l'album seul, ou le nom complet de l'artiste.";
       return;
     }
     message.textContent = "Clique sur un disque pour remplir le formulaire.";

@@ -33,10 +33,15 @@ def _image_allowed(url):
 
 
 def _query(query, kind):
+    params = {"q": query, "type": kind, "per_page": 15}
+    # Le filtre de format fausse les résultats sur les « masters » (on obtient des lives
+    # au lieu de l'album) : on ne l'applique qu'aux éditions.
+    if kind == "release":
+        params["format"] = "Vinyl"
     try:
         response = requests.get(
             f"{API}/database/search",
-            params={"q": query, "type": kind, "format": "Vinyl", "per_page": 12},
+            params=params,
             headers={"User-Agent": USER_AGENT, "Authorization": f"Discogs token={_token()}"},
             timeout=10,
         )
@@ -55,6 +60,7 @@ def search(query):
     """Cherche d'abord les « masters » (un résultat par album), sinon les éditions."""
     items = _query(query, "master") or _query(query, "release")
     results = []
+    seen = set()
     for item in items:
         artist, _, title = (item.get("title") or "").partition(" - ")
         if not title:
@@ -65,6 +71,10 @@ def search(query):
         thumb = thumb if _image_allowed(thumb) and not thumb.endswith("spacer.gif") else cover
         year = str(item.get("year") or "")
         labels = item.get("label") or [""]
+        key = (_clean(artist).lower(), title.strip().lower(), year)
+        if key in seen:
+            continue
+        seen.add(key)
         results.append({
             "artist": _clean(artist),
             "title": title.strip(),
