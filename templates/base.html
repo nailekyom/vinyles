@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Vinyles{% endblock %} · Chez Moy</title>
+  <title>{% block title %}Vinyles{% endblock %} · Ma collection de vinyles</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('collection') }}"><span class="disc" aria-hidden="true"></span>Les vinyles de Chez Moy</a>
+    <a class="brand" href="{{ url_for('collection') }}"><span class="disc" aria-hidden="true"></span>Ma collection de vinyles</a>
     <nav aria-label="Sections">
       <a href="{{ url_for('collection') }}"{% if active == 'collection' %} class="active" aria-current="page"{% endif %}>Collection</a>
       <a href="{{ url_for('wishlist') }}"{% if active == 'wishlist' %} class="active" aria-current="page"{% endif %}>Envies</a>
