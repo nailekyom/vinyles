@@ -86,6 +86,22 @@ nav a.active { background: var(--text); color: var(--bg); }
 .admin-zone { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .admin-zone form { margin: 0; }
 
+/* Lien discret vers la connexion du propriétaire */
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: .8rem;
+  text-decoration: none;
+  opacity: .6;
+}
+
+.admin-link:hover, .admin-link:focus-visible { opacity: 1; color: var(--text); }
+.admin-link svg { width: 15px; height: 15px; flex: none; }
+
 /* ---- Boutons et champs ---- */
 .btn {
   display: inline-flex;
@@ -357,7 +373,14 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
   .card-actions { padding: 0 10px 10px; }
   .tools, .tools input { width: 100%; }
   .tools select { flex: 1; }
-  .admin-zone { margin-left: 0; }
+  /* En-tête : titre + zone admin sur la 1re ligne, onglets en dessous */
+  .site-header { gap: 8px 12px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { order: 1; font-size: 1rem; }
+  .admin-zone { order: 2; gap: 6px; }
+  nav { order: 3; width: 100%; }
+  .admin-zone .btn { padding: 4px 12px; font-size: .8rem; }
+  .admin-link span { display: none; }
+  .admin-link svg { width: 18px; height: 18px; }
   .cover-field { grid-template-columns: 90px minmax(0, 1fr); }
   .cover-box { width: 90px; height: 90px; }
 }
