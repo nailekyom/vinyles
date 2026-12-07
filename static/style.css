@@ -142,7 +142,7 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .result:focus-vis
 
 /* ---- Mise en page ---- */
 main {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 28px clamp(16px, 4vw, 40px) 48px;
 }
