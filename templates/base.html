@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Vinyles{% endblock %} · Ma collection de vinyles</title>
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
   {% if is_admin %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
 </head>
 <body>
@@ -24,7 +24,7 @@
         </form>
       {% elif request.endpoint != 'login' %}
         <a class="admin-link" href="{{ url_for('login') }}" title="Administration" aria-label="Administration">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span>Administration</span>
         </a>
       {% endif %}
@@ -43,6 +43,6 @@
   </main>
 
   <footer>chezmoy.com</footer>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ asset('app.js') }}"></script>
 </body>
 </html>

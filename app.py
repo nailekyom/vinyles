@@ -11,7 +11,7 @@ import secrets
 import sqlite3
 import time
 from datetime import timedelta
-from functools import wraps
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import click
@@ -525,9 +525,25 @@ def discogs_search():
 # Divers
 # --------------------------------------------------------------------------
 
+@lru_cache(maxsize=32)
+def _file_version(path, mtime):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:10]
+
+
+def asset_url(filename):
+    """URL d'un fichier statique avec sa version : après une mise à jour, les navigateurs
+    (et le cache de Cloudflare) récupèrent forcément le nouveau fichier."""
+    path = Path(app.static_folder) / filename
+    try:
+        version = _file_version(str(path), path.stat().st_mtime)
+    except OSError:
+        version = "0"
+    return url_for("static", filename=filename, v=version)
+
+
 @app.context_processor
 def inject_globals():
-    return {"is_admin": is_admin(), "statuses": STATUSES}
+    return {"is_admin": is_admin(), "statuses": STATUSES, "asset": asset_url}
 
 
 @app.after_request

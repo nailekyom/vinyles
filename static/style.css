@@ -368,9 +368,23 @@ legend { padding: 0 4px; font-size: .9rem; font-weight: 600; }
 
 /* ---- Mobile ---- */
 @media (max-width: 600px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .info { padding: 10px; }
-  .card-actions { padding: 0 10px 10px; }
+  /* 3 disques par ligne, textes compacts */
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .card { border-radius: 10px; }
+  .info { padding: 6px 7px 8px; }
+  .info h2, .artist {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .info h2 { font-size: .8rem; -webkit-line-clamp: 2; }
+  .artist { font-size: .72rem; -webkit-line-clamp: 1; }
+  .meta { margin-top: 2px; font-size: .68rem; }
+  .genre, .notes { display: none; }
+  .card-actions { gap: 4px; padding: 0 6px 8px; }
+  .card-actions .btn.small { padding: 2px 8px; font-size: .7rem; }
+  .rank { top: 4px; left: 4px; min-width: 22px; height: 22px; padding: 0 6px; font-size: .72rem; }
+  .drag-handle { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 1.1rem; }
   .tools, .tools input { width: 100%; }
   .tools select { flex: 1; }
   /* En-tête : titre + zone admin sur la 1re ligne, onglets en dessous */
